@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1b1d1f">
+<title>Kolejiště za odměnu</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2225'/%3E%3Cpath d='M9 27 13 5M23 27 19 5M10 22h12M11 16h10M12 10h8' stroke='%23f0b03c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styl.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<main id="stage">
+  <div class="top">
+    <div class="seg"><button id="homeb">Kolejiště</button><button id="buildb">Stavět</button></div>
+    <div class="seg" id="views" role="group" aria-label="Pohled"><button data-v="board">Celé</button><button data-v="follow">U vlaku</button><button data-v="cab">Kabina</button></div>
+    <div class="seg"><button id="traffic" aria-pressed="false" aria-label="Automatický provoz"><i></i><span class="lo">Automatický provoz</span><span class="sh">Provoz</span></button><button id="night" aria-pressed="false">Noc</button><button id="mbtn" aria-expanded="false" aria-controls="menu">Nastavení</button></div>
+  </div>
+  <div class="top" id="etop" hidden>
+    <div class="seg"><button id="eback">Zavřít</button><button id="eundo">Krok zpět</button><button id="eredo">Znovu</button></div>
+    <input id="ename" type="text" maxlength="28" aria-label="Název kolejiště">
+    <div class="seg"><button id="etopv">Shora</button><button id="edone" class="go">Hotovo</button></div>
+  </div>
+  <div id="menu" hidden>
+    <label>Název stanice<input id="stname" type="text" maxlength="16"></label>
+    <label id="lprot">Hlídat vlaky automaticky<input id="protect" type="checkbox" checked></label>
+    <label>Trolejové vedení<input id="cat" type="checkbox"></label>
+    <label>Rozmazat pozadí u vlaku<input id="dof" type="checkbox"></label>
+    <label>Kvalita obrazu<select id="qual"><option value="2">Vysoká</option><option value="1">Střední</option><option value="0">Úsporná</option></select></label>
+  </div>
+  <div id="toast" role="status"></div>
+</main>
+<section id="pult" aria-label="Ovládací pult">
+  <div class="drive">
+    <div id="knob" role="slider" tabindex="0" aria-label="Rychlost" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+    <div class="lcd"><small id="l1"></small><div><b id="spd">0</b> km/h</div><small id="l2"></small><small id="l3"></small></div>
+  </div>
+  <div class="fn">
+    <button id="dir"><i></i><span>Vpřed</span></button><button id="lights" aria-pressed="true"><i></i>Světla</button><button id="engine" aria-pressed="false"><i></i>Zvuk</button><button id="auto" aria-pressed="false"><i></i>Automat</button>
+    <button id="stop" class="stop" aria-label="Rychlobrzda">Stop</button><button id="horn"><i></i>Houkačka</button><button id="say"><i></i>Hlášení</button><button id="turn"><i></i>Otočit vlak</button>
+  </div>
+  <div class="sw">
+    <div class="planbox"><svg id="plan" role="img" aria-label="Plán kolejiště"></svg><div class="pb"><button id="routeb">Cesta</button><button id="bigb">Zvětšit</button></div><div class="hint" id="hint" hidden></div></div>
+    <div class="row"><div id="chips"></div><button id="trainsb">Vlaky</button></div>
+  </div>
+</section>
+<section id="edit" aria-label="Stavebnice" hidden>
+  <div class="tabs" id="etabs"><button data-c="kol">Koleje</button><button data-c="kraj">Krajina</button><button data-c="deska">Deska</button></div>
+  <div id="pal"></div>
+  <div id="eact"></div>
+</section>
+<div id="big" class="full" hidden><div class="bar"><b>Plán kolejí</b><span id="hint2"></span><button id="routeb2">Cesta</button><button id="zin" aria-label="Přiblížit">+</button><button id="zout" aria-label="Oddálit">−</button><button id="bigx">Zavřít</button></div><svg id="plan2" role="img" aria-label="Zvětšený plán kolejiště"></svg></div>
+<div id="trains" class="full" hidden><div class="bar"><b>Vlaky</b><div id="tl"></div><button id="tadd">Přidat vlak</button><button id="tx">Hotovo</button></div><div class="tb"><div id="comp"></div><h3>Lokomotiva</h3><div class="cat" id="cl"></div><h3>Vagony</h3><div class="cat" id="cw"></div></div></div>
+<div id="pop" hidden></div>
+<div id="home" class="full"><div class="hb"><header><h1>Kolejiště za odměnu</h1><div class="seg" id="modes"><button data-m="s">Strojvedoucí</button><button data-m="m">Modelář</button></div></header><p id="mtext"></p><div id="cards"></div><footer><button id="newl">Nové kolejiště</button><button id="impb">Načíst ze souboru</button><input id="imp" type="file" accept=".json,application/json" hidden></footer></div></div>
+<div id="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dh" hidden><div><h2 id="dh"></h2><p id="dp"></p><div id="dbtn"></div></div></div>
+<div id="load">Stavím kolejiště…</div>
+<div id="turnd">Otoč zařízení na šířku</div>
+<script>
+if (location.protocol === 'file:') document.getElementById('load').innerHTML = '<div style="max-width:440px;line-height:1.45"><p style="font-size:23px;margin-bottom:10px">Takhle se hra nespustí</p><p>Ve stejné složce otevři dvojklikem soubor <b>Spustit hru.command</b>. Hra se pak otevře v prohlížeči sama.</p></div>';
+function znovu() { if (location.protocol === 'file:') return; var k = 'kzo.zk', n = +(sessionStorage.getItem(k) || 0); if (n < 4) { sessionStorage.setItem(k, n + 1); setTimeout(function () { location.reload(); }, 400 + n * 600); } else { sessionStorage.removeItem(k); document.getElementById('load').innerHTML = '<div><p style="margin-bottom:16px">Hru se nepodařilo načíst. Zkontroluj připojení k internetu.</p><button style="height:46px;padding:0 22px" onclick="location.reload()">Zkusit znovu</button></div>'; } }
+</script>
+<script type="module" src="js/main.js" onerror="znovu()"></script>
+</body>
+</html>

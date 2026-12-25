@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ee8e14">
+<title>RC hraní</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ee8e14'/%3E%3Ccircle cx='10' cy='18' r='6' fill='%231a1b1d'/%3E%3Ccircle cx='22' cy='18' r='6' fill='%231a1b1d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styl.css?v=2">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<main id="stage"></main>
+<div id="top"><div id="lev"><div id="site"><span id="sl">Písek na stavbě</span> <b id="ton">0,0 t</b></div><canvas id="mapa" width="368" height="304" aria-label="Mapa"></canvas></div><button id="setb" aria-expanded="false" aria-controls="menu">Nastavení</button></div>
+<div id="menu" hidden>
+  <label>Pomoc s nakládáním a couváním<input id="assist" type="checkbox"></label>
+  <label>Mapa<input id="mapb" type="checkbox"></label>
+  <label>Zvuk<input id="sound" type="checkbox"></label>
+  <label>Kvalita obrazu<select id="qual"><option value="2">Vysoká</option><option value="1">Střední</option><option value="0">Úsporná</option></select></label>
+  <button id="again">Začít znovu</button>
+</div>
+<div id="toast" role="status"></div>
+<section id="tx" aria-label="Vysílačka">
+  <div class="gim" id="gl"><div class="base" aria-label="Levá páčka"><div class="kn"></div></div><i></i><i></i><i></i><i></i></div>
+  <div class="mid">
+    <div class="lcd"><b id="lcdn">Bagr</b><span><strong id="spd">0</strong> km/h</span><div class="load"><span id="loadn">Lžíce</span><div><u id="bar"></u></div></div></div>
+    <div id="ch" role="group" aria-label="Kanál"><button><b>1</b>Bagr</button><button><b>2</b>T 815</button><button><b>3</b>Liaz</button><button><b>4</b>T 813</button></div>
+    <div class="btn"><button id="mode"><span id="mj">Jízda</span><span id="mp">Práce</span></button><button id="spoj" hidden>Odpojit návěs</button><button id="hornb">Houkačka</button><button id="lightb" aria-pressed="false">Světla</button><button id="viewb"><small>Pohled</small><span></span></button><button id="wheels">Na kola</button></div>
+  </div>
+  <div class="gim" id="gr"><div class="base" aria-label="Pravá páčka"><div class="kn"></div></div><i></i><i></i><i></i><i></i></div>
+</section>
+<div id="load"><h1>RC hraní</h1><p>Stavím silnice a startuju motory…</p></div>
+<script type="module">
+const fail = t => { document.getElementById('load').querySelector('p').textContent = t; };
+try {
+  const T = await import('three'), { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js'), { RoundedBoxGeometry } = await import('three/addons/geometries/RoundedBoxGeometry.js');
+  window.THREE = { ...T, mergeGeometries, RoundedBoxGeometry };
+  for (const f of ['base', 'cesty', 'stroje', 'auta', 'svet', 'obec', 'zvuk', 'hra', 'jizda', 'ovladac']) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/' + f + '.js?v=2'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  await new Promise(r => setTimeout(r, 30));
+  const s = document.createElement('script'); s.textContent = "setup();initUI();size();step(.016);draw(.016);requestAnimationFrame(t=>{last=t;loop(t);});document.getElementById('load').remove();toast('Kanál 1: Bagr. Přepni na Práci a naber písek.');"; document.body.append(s);
+} catch (e) { console.error(e); fail('Hru se nepodařilo načíst. Zkontroluj připojení k internetu a obnov stránku.'); }
+</script>
+</body>
+</html>
